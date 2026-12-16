@@ -1,6 +1,5 @@
 .page {
-  max-width: 1500px;
-  padding: 55px clamp(18px, 8vw - 84px, 40px) 75px;
+  padding-block: 55px 75px;
   margin: 0 auto;
   color-scheme: dark;
 }
@@ -225,7 +224,7 @@
 }
 
 @media (max-width: 1279px) {
-  .page { padding: 44px 24px 70px; }
+  .page { padding-block: 44px 70px; }
   .toolbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .search { grid-column: span 4; }
   .export { grid-row: 1; grid-column: 5; }
@@ -258,7 +257,7 @@
 }
 
 @media (max-width: 759px) {
-  .page { padding: 32px 18px 48px; }
+  .page { padding-block: 32px 48px; }
   .heading h1 { font-size: clamp(29px, 8.6vw, 40px); }
   .intro { font-size: 14px; }
   .stats { margin: 20px 0; row-gap: 14px; padding: 14px 0; }

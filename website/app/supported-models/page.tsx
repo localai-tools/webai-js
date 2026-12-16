@@ -19,7 +19,7 @@ export default function SupportedModelsPage() {
   ];
   return (
     <>
-      <main className={styles.page}>
+      <main className={`wide-page ${styles.page}`}>
         <div className={styles.heading}>
           <h1>Supported models<span>.</span></h1>
           <a href="https://localai.tools/models/compare" rel="noreferrer">

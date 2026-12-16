@@ -6,6 +6,30 @@ body {
   font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
+/* Match the shared navigation to the catalog without widening the landing page. */
+body:has(.wide-page) {
+  --page-gutter: clamp(18px, 8vw - 84px, 40px);
+}
+
+.wide-page,
+body:has(.wide-page) .site-frame {
+  max-width: 1500px;
+  padding-inline: var(--page-gutter);
+}
+
+@media (max-width: 1279px) {
+  body:has(.wide-page) { --page-gutter: 24px; }
+}
+
+@media (max-width: 767px) {
+  body:has(.wide-page) header nav { margin-right: -10px; }
+  body:has(.wide-page) #main-links { padding-inline: var(--page-gutter); }
+}
+
+@media (max-width: 759px) {
+  body:has(.wide-page) { --page-gutter: 18px; }
+}
+
 code, pre {
   font-family: var(--font-geist-mono), monospace;
 }

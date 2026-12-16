@@ -6,7 +6,7 @@ import NavBar from "./components/nav";
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/[.08] bg-[#09090c]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1256px] items-center gap-1 pl-5 pr-2 md:grid md:h-[76px] md:grid-cols-[1fr_auto_1fr] md:px-8">
+      <div className="site-frame mx-auto flex h-16 max-w-[1256px] items-center gap-1 pl-5 pr-2 md:grid md:h-[76px] md:grid-cols-[1fr_auto_1fr] md:px-8">
         <div className="mr-auto flex"><Logo /></div>
         <NavBar />
         <a href="https://localai.tools" rel="noreferrer"

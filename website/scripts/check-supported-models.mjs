@@ -132,8 +132,18 @@ try {
     assert.ok(await page.getByRole("link", { name: "Check terms" }).first().isVisible());
     await button("Clear filters").click();
   }
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  const widths = [320, 390, 768, 1024, 1280, 1440, 1920];
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 850 });
+    const aligned = await page.evaluate(() => {
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+      const table = bounds('[aria-label="Supported model configurations"]');
+      const logo = bounds("header a");
+      const action = bounds("header a[rel]");
+      return Math.abs(logo.left - table.left) < 1 &&
+        (window.innerWidth < 768 || Math.abs(action.right - table.right) < 1);
+    });
+    assert.ok(aligned, "Navigation and catalog edges differ at " + width);
     if (width < 760) await button("Filters").click();
     await select("Device", "webgpu");
     await search.fill("qwen3.5-0.8b");
@@ -150,7 +160,7 @@ try {
     if (width < 760) await button("Filters").click();
   }
   assert.deepEqual(problems, []);
-  console.log(`Verified ${catalog.length} models, ${pairs.length - missing} reference speeds, ${pairs.length} CSV rows, search, filters, setup, pagination and five viewport sizes.`);
+  console.log(`Verified ${catalog.length} models, ${pairs.length - missing} reference speeds, ${pairs.length} CSV rows, search, filters, setup, pagination and navigation alignment at ${widths.length} viewport sizes.`);
 } finally {
   await browser.close();
 }
