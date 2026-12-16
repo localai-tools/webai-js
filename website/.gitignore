@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*
+/public/sdk-workers/
+/public/sdk-downloads/
+next-env.d.ts

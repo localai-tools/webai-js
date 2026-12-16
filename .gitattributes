@@ -1,0 +1,4 @@
+* text=auto eol=lf
+prebuilt/** -text
+prebuilt/workers/** -diff linguist-generated=true
+website/data/supported-models.json linguist-generated=true

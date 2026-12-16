@@ -1,0 +1,66 @@
+{
+  "name": "@localai-tools/webai-js",
+  "version": "2.0.1",
+  "description": "Run AI locally in the browser with minified model workers, WebGPU and WebAssembly. No WebAI account, API key or telemetry.",
+  "author": "Peleg Zhang",
+  "license": "0BSD",
+  "homepage": "https://www.webai-js.com",
+  "keywords": [
+    "Web AI",
+    "Local AI",
+    "Transformers JS",
+    "AI in the Browser",
+    "WebGPU"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "type": "commonjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./workers/*": "./dist/workers/*",
+    "./workers.json": "./dist/workers.json"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.mjs",
+    "dist/index.d.ts",
+    "dist/index.d.mts",
+    "dist/workers",
+    "dist/workers.json",
+    "scripts/webai-workers.mjs",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "bin": {
+    "webai-workers": "./scripts/webai-workers.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "npm run build:client && node scripts/copy-workers.mjs",
+    "build:client": "cd scripts && tsup --config ../tsup.config.ts --out-dir ../dist ../src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run build && npm run test:create:cancellation && npm run test:package",
+    "test:create:cancellation": "node scripts/test-webai-create-cancel.mjs",
+    "test:package": "node --test scripts/test-package.mjs",
+    "prepack": "npm run build 1>&2",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.66",
+    "esbuild": "0.27.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/localai-tools/webai-js.git"
+  }
+}

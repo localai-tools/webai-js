@@ -1,0 +1,1 @@
+import{inferencePort as c}from"./inference-port.mjs";async function f(r,i){if(!c().accelerated||!Array.isArray(r)||r.length<2)return i(r);const e=new Map;for(const n of r)e.has(n)||e.set(n,e.size);if(e.size===r.length)return i(r);const a=await i([...e.keys()]);return r.map(n=>a[e.get(n)].slice())}export{f as embedBatch};

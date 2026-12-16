@@ -1,0 +1,1 @@
+function n(t){if(!(t instanceof Float32Array)||t.length<400||t.length>96e4)throw new Error("Use 25 ms to 60 seconds of mono 16 kHz Float32Array audio");let r=0;for(const e of t){if(!Number.isFinite(e))throw new Error("Audio samples must be finite");r+=e*e}return Math.sqrt(r/t.length)<1e-5}export{n as inspectIvritAudio};

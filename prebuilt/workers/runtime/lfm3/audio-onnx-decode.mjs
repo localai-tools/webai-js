@@ -1,0 +1,9 @@
+async function I(d,h,g,y,{maxNewTokens:N=96,onTokens:w,cacheType:i="float16",answerSpoken:p=!1}={}){const O=new Set([124900,125014]),u=t=>g.encode(t,{add_special_tokens:!1}),B=new Set(p?["<|im_start|>","<|audio_out|>"].flatMap(u):[125012,125015,125032]),A=[...u(p?`<|startoftext|><|im_start|>user
+`:`<|startoftext|><|im_start|>system
+Perform ASR in English.<|im_end|>
+<|im_start|>user
+`),...Array(y.dims[0]).fill(125031),...u(p?`<|im_end|>
+<|im_start|>assistant
+<think></think>`:`<|im_end|>
+<|im_start|>assistant
+`)];w?.(A);const a=(t,l)=>new d.Tensor("int64",BigInt64Array.from(t,BigInt),l),b=new d.Tensor("float32",new Float32Array(0),[0,2048]),k=a([],[0,12]),v=a([1],[1]);if(i!=="float32"&&i!=="float16")throw Error("Unsupported decoder cache type.");const x=i==="float32"?Float32Array:Float16Array,E=h.inputNames.filter(t=>t.startsWith("past")),c=Object.fromEntries(E.map(t=>[t,t.startsWith("past_conv")?new d.Tensor(i,new x(2048*7),[1,2048,7]):new d.Tensor(i,new x(0),[1,4,0,128])])),_=[];let n=A,m=0,j=!1;try{for(let t=0;t<N;t++){const l=m+n.length,F={input_ids:a(n,[1,n.length]),attention_mask:a(Array(l).fill(1),[1,l]),position_ids:a(n.map((s,e)=>m+e),[1,n.length])};let r;try{r=await h.run({...F,...c,audio_features:t===0?y:b,audio_out_codes:k,logits_to_keep:v});const s=r.logits.data;let e=-1;for(let o=0;o<s.length;o++)!B.has(o)&&(e<0||s[o]>s[e])&&(e=o);if(!Number.isFinite(s[e]))throw Error("Non-finite decoder logits");if(O.has(e)){j=!0;break}for(const o of E){const f=o.replace(/^past_key_values\./,"present.").replace(/^past_conv\./,"present_conv.");if(!r[f])throw Error("Missing decoder state "+f);c[o].dispose(),c[o]=r[f],delete r[f]}_.push(e),w?.([e]),n=[e],m=l}finally{for(const s of Object.values(F))s.dispose();for(const s of Object.values(r??{}))s.dispose()}}return{text:g.decode(_,{skip_special_tokens:!0}),generated:_,ended:j}}finally{b.dispose(),k.dispose(),v.dispose();for(const t of Object.values(c))t.dispose()}}export{I as transcribe};

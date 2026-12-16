@@ -1,0 +1,11 @@
+{
+  "version": "2.0.1",
+  "source": {
+    "name": "webai-js-source.zip",
+    "sha256": "ac69364c404ec46116f7d5472d73742f07130e702be23f7cc25e55e649b6d28a"
+  },
+  "tarball": {
+    "name": "localai-tools-webai-js-2.0.1.tgz",
+    "sha256": "62063bfecf5d008c6f1dbee199f3dddef627ac6f7cd0088a951f83ceac42bc2d"
+  }
+}

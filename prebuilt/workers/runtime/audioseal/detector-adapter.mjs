@@ -1,0 +1,1 @@
+import{install as r}from"./adapter.mjs";import{detectorRecording as a,loadDetector as d}from"./detector-session.mjs";function c(o,t="audioseal_detector_16bits.onnx"){r(o,{artifact:t,loadModel:d,validateInput:(e,i)=>({audio:a(e,i)})})}export{c as installDetector};
