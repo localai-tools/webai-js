@@ -1,6 +1,6 @@
 {
   "name": "@localai-tools/webai-js",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Run AI locally in the browser with minified model workers, WebGPU and WebAssembly. No WebAI account, API key or telemetry.",
   "author": "Peleg Zhang",
   "license": "0BSD",
@@ -49,7 +49,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && npm run build && npm run test:create:cancellation && npm run test:package",
     "test:create:cancellation": "node scripts/test-webai-create-cancel.mjs",
-    "test:package": "node --test scripts/test-package.mjs",
+    "test:package": "node scripts/update-reference-speeds.mjs --check && node --test scripts/test-package.mjs scripts/test-describe.mjs",
     "prepack": "npm run build 1>&2",
     "prepublishOnly": "npm test"
   },

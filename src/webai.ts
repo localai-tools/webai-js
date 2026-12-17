@@ -1,3 +1,4 @@
+import { describeModel, type WebAIDescription, type WebAIDescriptionSection } from "./utils/describe";
 import { QueueManager } from "./managers/webai-queue-manager";
 import { ModelManager } from "./managers/webai-model-manager";
 import { WorkerManager } from "./managers/webai-worker-manager";
@@ -275,6 +276,21 @@ export class WebAI {
 
   get externalInterrupt(): boolean | null {
     return this._modelManager.externalInterrupt;
+  }
+
+  /** A JSON-ready usage guide. Available after create(), before init(). */
+  describe(): WebAIDescription;
+  describe<K extends WebAIDescriptionSection>(section: K): WebAIDescription[K];
+  describe(section?: WebAIDescriptionSection) {
+    const manifest = this.modelManifest;
+    if (!manifest) throw new Error("Model discovery has not completed.");
+    return describeModel({
+      manifest,
+      devices: this.modelSupportedPrecisionsDevicesMap ?? manifest.runtime.precisions,
+      streaming: this.doesSupportStreamGeneration === true,
+      acceleration: this.supportAcceleration,
+      webgpu: this.isWebGPUAvailable === true,
+    }, section);
   }
 
   /** Self-described input, configuration, output, and operation contract. */

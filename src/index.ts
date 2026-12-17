@@ -7,3 +7,4 @@ export default WebAI;
 export * from "./utils/samples";
 export * from "./utils/model-download-fallback";
 export { sampleVideoFrames } from './utils/video-frames';
+export type { WebAIDescription, WebAIDescriptionSection, WebAIConfigurationDescription, WebAIInputDescription } from "./utils/describe";

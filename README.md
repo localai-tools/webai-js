@@ -8,7 +8,7 @@ WebAI.js is an **open-source TypeScript library** for running AI models in the b
 
 [LocalAI Tools](https://localai.tools) uses WebAI.js to run models in the browser. Explore its [apps](https://localai.tools/apps) and [Flow presets](https://localai.tools/flows) to see how multiple models can turn a Spanish recording into spoken English.
 
-[Quickstart](#install-and-try-a-worker) · [Choose a model](#choose-a-model) · [Transcribe audio](#transcribe-a-recording) · [API guide](#using-the-api) · [Troubleshooting](#troubleshooting) · [Build from source](#development)
+[Quickstart](#install-and-try-a-worker) · [Choose a model](#choose-a-model) · [Transcribe audio](#transcribe-a-recording) · [Describe a model](#discover-a-model-with-aidescribe) · [API guide](#using-the-api) · [Troubleshooting](#troubleshooting) · [Build from source](#development)
 
 ## Install and try a worker
 
@@ -21,7 +21,7 @@ The package name is `@localai-tools/webai-js`. Once this version is published to
 To try it locally, [build the package from source](#development), copy the generated tarball into your app directory, and run the following command.
 
 ```sh
-npm install ./localai-tools-webai-js-2.0.1.tgz
+npm install ./localai-tools-webai-js-2.1.0.tgz
 ```
 
 If you already have a version that includes the `webai-workers` CLI, skip to the next step.
@@ -93,6 +93,48 @@ These examples use tested configurations. Sizes are rounded estimates for the mo
 
 Copy several workers at once with `npx webai-workers whisper-tiny modnet --out public/workers`. The CLI copies shared files once and leaves unrelated files alone. After upgrading the SDK, rerun the command for all models you deploy.
 
+## Discover a model with `ai.describe()`
+
+After copying the worker, call `describe()` as soon as `WebAI.create()` resolves. You can show a user which files to select, how large the download is, and which license to review before loading weights.
+
+```js
+import { WebAI } from "@localai-tools/webai-js";
+
+const ai = await WebAI.create({ modelId: "whisper-tiny" });
+try {
+  const guide = ai.describe();
+  console.log(guide.name, guide.description);
+  console.log(guide.input.recording.formats); // Accepted MIME types
+  console.log(guide.output.text);             // "string"
+  console.log(guide.license.url);
+  console.table(guide.benchmark.configurations);
+  console.log(ai.describe("example"));        // JavaScript to copy
+} finally {
+  await ai.terminate();
+}
+```
+
+The guide is a synchronous, JSON-serializable snapshot. Editing it leaves the worker manifest unchanged. Worker creation may load runtime code. Calling `describe()` adds no network requests, worker messages, model downloads, or inference.
+
+| Call | What you get |
+| --- | --- |
+| `ai.describe()` | Model identity, purpose, streaming and acceleration capabilities, and all sections below |
+| `ai.describe("input")` | Fields keyed by name, accepted formats, and the alternatives each field belongs to |
+| `ai.describe("output")` | Field names and types inside the returned `result` |
+| `ai.describe("config")` | Model and generation settings, including declared defaults, choices, and bounds |
+| `ai.describe("example")` | JavaScript for an existing `ai` instance |
+| `ai.describe("benchmark")` | Suggested initialization pair, supported configurations, download estimates, recorded timings, and reference speeds |
+| `ai.describe("license")` | The model’s license label, terms link, and original source repository |
+| `ai.describe("limitations")` | Intended uses and known limitations |
+
+**Choose one input alternative.** For Whisper Tiny, pass a recording file or decoded audio. The full guide’s `inputAlternatives` preserves each valid combination of fields and its constraints. Check `outputFields` for descriptions and optional results.
+
+**Use the example before terminating the instance.** For Whisper Tiny, the snippet assumes `file` is a recording from a browser file picker. Some examples use `prepareWorkerSample()`. Running those snippets can download sample assets. Review the code and the model terms first.
+
+**Read timings by configuration.** The suggested pair comes from recorded passing tests. A WebGPU-only model still requires WebGPU. Each row’s `minMs` and `maxMs` describe worker inference tests. The separate `reference` comes from the [model table](https://www.webai-js.com/supported-models) and is `null` when no matching measurement is available. Actual speed and acceleration support depend on the device.
+
+TypeScript infers each section’s return type. The package also exports `WebAIDescription`, `WebAIDescriptionSection`, `WebAIInputDescription`, and `WebAIConfigurationDescription`. The original `ai.modelManifest` remains available for advanced integrations.
+
 ## Transcribe a recording
 
 Copy the [Whisper Tiny](https://localai.tools/models/speech-to-text/whisper-original) worker with `npx webai-workers whisper-tiny`, then pass a WAV or MP3 file from a browser file picker. The worker decodes and resamples the recording.
@@ -118,7 +160,7 @@ For repeated requests, create and initialize one instance, reuse it, and termina
 
 | Goal | API |
 | --- | --- |
-| Show the model license before downloading weights | Read `ai.modelManifest.model.license` and `ai.modelManifest.model.licenseUrl` after `WebAI.create()` and before `init()` or `downloadModel()` |
+| Show the model license before downloading weights | Call `ai.describe("license")` after `WebAI.create()` and before `init()` or `downloadModel()` |
 | Check inputs, examples, and outputs before loading weights | `ai.modelManifest.input`, `.samples`, and `.output` after `WebAI.create()` |
 | Find supported devices and model sizes | `ai.modelManifest.runtime.precisions` |
 | Show download progress | Pass `onDownloadProgress` to `ai.init()` |
@@ -173,7 +215,9 @@ npm test
 npm pack
 ```
 
-The tests typecheck and build the SDK, verify the prebuilt modules, exercise cancellation, and install the package into a temporary app. They need no model downloads. `npm pack` creates `localai-tools-webai-js-2.0.1.tgz` for the [quickstart](#install-and-try-a-worker).
+The tests typecheck and build the SDK, verify the prebuilt modules, exercise cancellation, and install the package into a temporary app. They need no model downloads. `npm pack` creates `localai-tools-webai-js-2.1.0.tgz` for the [quickstart](#install-and-try-a-worker).
+
+After updating the website benchmark snapshot, run `node scripts/update-reference-speeds.mjs` to refresh the SDK’s reference speeds. The tests check that the two stay in sync.
 
 To contribute a fix, see [Contributing](CONTRIBUTING.md). You can also serve your own compatible worker by passing its URL as `workerPath` to `WebAI.create()`.
 
